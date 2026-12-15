@@ -1,5 +1,18 @@
 import * as T from './three.js'
 const $=s=>document.querySelector(s),pi=Math.PI,{cos,sin,abs,min,max,hypot}=Math,clamp=(x,a,b)=>max(a,min(x,b))
+const progressEl=$('#progress'),progressBar=$('#bar')
+let loadFailed=false
+function setLoad(fraction,label){
+ if(loadFailed)return
+ progressBar.style.width=(max(0,min(1,fraction))*100).toFixed(1)+'%'
+ if(label)progressEl.textContent=label
+}
+function failLoad(err){
+ console.error(err);loadFailed=true
+ progressEl.textContent='校园资源加载失败，请检查网络后重试'
+ $('#retry').hidden=false
+}
+$('#retry').onclick=()=>location.reload()
 const mobile=matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints>0 && Math.min(screen.width,screen.height)<=900)
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(68,1,.055,540),canvas=$('#view')
 let rend
@@ -43,6 +56,46 @@ addEventListener('resize',resize)
 window.visualViewport?.addEventListener('resize',resize)
 screen.orientation?.addEventListener?.('change',()=>requestAnimationFrame(resize))
 
+const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+async function getBuffer(url,tries=4,timeout=30000){
+ let last
+ for(let a=1;a<=tries;a++){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout)
+  try{
+   const res=await fetch(url,{signal:ctl.signal})
+   if(!res.ok)throw new Error('HTTP '+res.status)
+   const buf=await res.arrayBuffer()
+   clearTimeout(timer)
+   return buf
+  }catch(e){
+   clearTimeout(timer);last=e
+   if(a<tries)await sleep(450*a)
+  }
+ }
+ throw new Error('无法加载 '+url+(last?`：${last.message||last}`:''))
+}
+async function getJSON(url){return JSON.parse(new TextDecoder().decode(await getBuffer(url)))}
+async function loadTerrain(){
+ const info=await getJSON('land.bin.json')
+ const bytes=new Uint8Array(info.size)
+ let next=0,done=0
+ const worker=async()=>{
+  for(;;){
+   const i=next++
+   if(i>=info.chunks)return
+   const part=await getBuffer(info.prefix+i)
+   if(i*info.chunkSize+part.byteLength>info.size)throw new Error('资源分块超出范围')
+   bytes.set(new Uint8Array(part),i*info.chunkSize)
+   done+=part.byteLength
+   const p=min(1,done/info.size)
+   setLoad(.75*p,'正在载入校园地形 '+Math.round(p*100)+'%')
+  }
+ }
+ await Promise.all(Array.from({length:Math.min(4,info.chunks)},worker))
+ if(done!==info.size)throw new Error(`资源分块不完整（${done}/${info.size}）`)
+ return bytes.buffer
+}
+
 const sun=new T.DirectionalLight(),sky=new T.HemisphereLight(0xe1f1ff,0xffddbd,2),skyDome=new T.Mesh(new T.SphereGeometry(470,32,24),new T.ShaderMaterial({side:T.BackSide,uniforms:{top:{value:new T.Color()},bottom:{value:new T.Color()},light:{value:new T.Color()}},vertexShader:'varying vec3 v; void main(){ v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 v;uniform vec3 top,bottom,light;void main(){
  vec3 n=normalize(v);float a=max(0.,dot(n,normalize(vec3(-.45,.68,-.5))));
  gl_FragColor=vec4(mix(bottom,top,pow(clamp(n.y*1.55,0.,1.),.65))+light*(.23*pow(a,12.)+pow(a,600.)),1.);
@@ -51,12 +104,49 @@ const sun=new T.DirectionalLight(),sky=new T.HemisphereLight(0xe1f1ff,0xffddbd,2
 scene.add(sky,sun,sun.target,skyDome);scene.fog=new T.FogExp2(0xe4edf1,.0051)
 rend.shadowMap.enabled=true;rend.shadowMap.type=T.PCFSoftShadowMap;rend.shadowMap.autoUpdate=false
 sun.castShadow=true;sun.shadow.mapSize.setScalar(mobile?1024:2048);Object.assign(sun.shadow.camera,{left:-44,right:44,top:44,bottom:-44,near:.1,far:230});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0002;sun.shadow.normalBias=.037
-const mgr=new T.LoadingManager(),loader=new T.TextureLoader(mgr),tex={},mats={},fails=[]
-mgr.onError=url=>fails.push(url)
-mgr.onProgress=(url,i,n)=>$('#progress').textContent='正在载入校园　'+Math.round(i/n*100)+'%'
-const loaded=new Promise(resolve=>mgr.onLoad=resolve)
-const [land,raw]=await Promise.all([fetch('land.json').then(r=>r.json()),fetch('land.bin').then(r=>r.arrayBuffer())])
-function texture(n){if(!tex[n]){let t=loader.load(n+'.webp');t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.colorSpace=T.SRGBColorSpace;tex[n]=t}return tex[n]}
+const tex={},mats={},fails=[]
+function texture(n){return tex[n]}
+function decodeImage(blob){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(blob),img=new Image()
+  img.onload=()=>{URL.revokeObjectURL(url);resolve(img)}
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('贴图解码失败'))}
+  img.src=url
+ })
+}
+async function loadTextures(names){
+ let next=0,done=0
+ const worker=async()=>{
+  for(;;){
+   const i=next++
+   if(i>=names.length)return
+   const n=names[i]
+   try{
+    const buf=await getBuffer(n+'.webp')
+    const img=await decodeImage(new Blob([buf],{type:'image/webp'}))
+    const t=new T.Texture(img)
+    t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true
+    tex[n]=t
+   }catch(e){fails.push(n+'.webp');console.warn('贴图加载失败',n,e)}
+   done++
+   const p=done/names.length
+   setLoad(.75+.24*p,'正在载入贴图 '+Math.round(p*100)+'%')
+  }
+ }
+ await Promise.all(Array.from({length:Math.min(4,names.length)},worker))
+}
+let land,raw
+try{
+ setLoad(0,'正在载入校园地形 0%')
+ const [j,b]=await Promise.all([getJSON('land.json'),loadTerrain()])
+ land=j;raw=b
+}catch(e){
+ failLoad(e);throw e
+}
+const textureNames=[...new Set([...Object.values(land.pal).map(p=>p[1]).filter(Boolean),'Ginkgo','Ivory'])]
+await loadTextures(textureNames)
+setLoad(.99,'正在搭建校园…')
+await new Promise(r=>requestAnimationFrame(r))
 const tint={Grass:0x95ac60,Reflect:0x466577,Clay:0xf9ded6,Autumn:0xffbd47,Leaves:0xa7be74}
 for(let [k,[[r,g,b],t,size,rough,kind]] of Object.entries(land.pal)){
  const color=tint[k]??((r<<16)+(g<<8)+b)
@@ -669,7 +759,9 @@ function loop(t){
  }
  draw(dt);requestAnimationFrame(loop)
 }
-await loaded
 if(fails.length)console.warn(fails)
-lighting(0);teleport(0);draw(.1);$('#load').hidden=true
+lighting(0);teleport(0);draw(.1)
+setLoad(1,'进入校园…')
+await sleep(160)
+$('#load').hidden=true
 timer=setTimeout(()=>$('#hint').style.opacity=0,6800);requestAnimationFrame(loop)
