@@ -1,5 +1,6 @@
 import * as T from './three.js'
 const $=s=>document.querySelector(s),pi=Math.PI,{cos,sin,abs,min,max,hypot}=Math,clamp=(x,a,b)=>max(a,min(x,b))
+const embeddedAssets=globalThis.__FUXING_ASSETS__||{},asset=url=>embeddedAssets[url]||url
 const progressEl=$('#progress'),progressBar=$('#bar')
 let loadFailed=false
 function setLoad(fraction,label){
@@ -13,6 +14,8 @@ function failLoad(err){
  $('#retry').hidden=false
 }
 $('#retry').onclick=()=>location.reload()
+addEventListener('error',e=>{if(!$('#load').hidden)failLoad(e.error||new Error(e.message))})
+addEventListener('unhandledrejection',e=>{if(!$('#load').hidden)failLoad(e.reason)})
 const mobile=matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints>0 && Math.min(screen.width,screen.height)<=900)
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(68,1,.055,540),canvas=$('#view')
 let rend
@@ -62,7 +65,7 @@ async function getBuffer(url,tries=4,timeout=30000){
  for(let a=1;a<=tries;a++){
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout)
   try{
-   const res=await fetch(url,{signal:ctl.signal})
+   const res=await fetch(asset(url),{signal:ctl.signal})
    if(!res.ok)throw new Error('HTTP '+res.status)
    const buf=await res.arrayBuffer()
    clearTimeout(timer)
@@ -760,7 +763,7 @@ function loop(t){
  draw(dt);requestAnimationFrame(loop)
 }
 if(fails.length)console.warn(fails)
-lighting(0);teleport(0);draw(.1)
+try{lighting(0);teleport(0);draw(.1)}catch(e){failLoad(e);throw e}
 setLoad(1,'进入校园…')
 await sleep(160)
 $('#load').hidden=true
