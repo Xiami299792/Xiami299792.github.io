@@ -1,0 +1,10 @@
+{
+  "name": "复兴 · 求真 ｜ 校园漫游",
+  "short_name": "复兴校园",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#20312e",
+  "theme_color": "#20312e"
+}

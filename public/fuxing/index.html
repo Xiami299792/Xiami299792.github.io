@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:,"><meta name="theme-color" content="#20312e"><link rel="manifest" href="./campus.webmanifest"><title>复兴 · 求真 ｜ 校园漫游</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#21312e;color:#fff;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;user-select:none;touch-action:none}#view{position:absolute;inset:0;width:100%;height:100%;cursor:grab}#view:active{cursor:grabbing}body:before{content:"";position:absolute;z-index:1;pointer-events:none;inset:0;background:linear-gradient(#19120e55,transparent 19%,transparent 70%,#100c0888)}
+header,footer,aside,#hint,#lever,#hidebar{position:fixed;z-index:2}header,footer{left:3%;right:3%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}header{top:max(22px,env(safe-area-inset-top))}footer{bottom:max(24px,env(safe-area-inset-bottom));align-items:end}nav,button,#deck{pointer-events:auto}nav,.glass,#lever,#deck{background:#172321c9;backdrop-filter:blur(16px);border:1px solid #fff3;border-radius:28px;display:flex;align-items:center;padding:4px;box-shadow:0 5px 20px #0001}button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;border-radius:22px;padding:11px 15px;white-space:nowrap;display:inline-flex;justify-content:center;align-items:center;gap:7px}button:hover,button.on{background:#ffffff29}button:focus-visible{outline:2px solid #dcb989}button.primary,#deck button.on{background:#f8f2e5;color:#212b29}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#brand{display:flex;align-items:center;gap:12px;text-shadow:0 1px 6px #0006}#seal{font: bold 29px KaiTi,serif;background:#9c372c;border:1px solid #fffc;padding:4px 7px;border-radius:4px;box-shadow:inset 0 0 0 3px #9c372c,inset 0 0 0 4px #fff9}b,h1,h2{font-family:STSong,SimSun,serif;letter-spacing:3px}b{font-size:22px}small{display:block;letter-spacing:2px;font:10px Arial;letter-spacing:2.5px;margin-top:5px}h1{margin:8px 0 2px;font-size:34px;font-weight:500}#loc{text-shadow:0 2px 8px #0007}#info{opacity:.92;font-size:13px;margin:7px 0 0}#hint{left:50%;bottom:28px;transform:translateX(-50%);padding:10px 18px;border-radius:20px;white-space:nowrap;background:#17151099;font-size:13px;transition:opacity 1s;pointer-events:none}
+aside{top:92px;right:3%;max-width:94vw;width:365px;max-height:calc(100dvh - 110px);overflow:auto;background:#faf7ef;color:#283732;padding:20px;border-radius:18px;box-shadow:0 6px 42px #0003;touch-action:pan-y}h2{margin:0 0 16px;font-size:21px}aside button:hover,aside button.on{background:#eae4d9}#links{display:grid;grid-template-columns:1fr 1fr;gap:3px}#links button{justify-content:start;padding:10px 8px;border-radius:8px}em{font:12px Georgia;color:#a54632}#plan{position:relative;width:100%;height:155px;background:#ece7da;border-radius:12px;overflow:hidden;margin-bottom:10px}#plan i{position:absolute;border-radius:2px;background:#b47a5c;transform:translate(-50%,-50%)}#plan strong{display:block;background:#9db899;position:absolute;width:32%;height:65%;top:23%;left:61%;border:6px solid #c87558;border-radius:48px}#plan u{position:absolute;display:block;width:14px;height:14px;border:2px solid white;background:#193f53;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 6px #315a7325}#deck{position:absolute;top:80px;left:0;flex-wrap:wrap;max-width:80vw}#deck button{padding:8px 11px}p{line-height:1.8}#lever{display:none;bottom:90px;left:26px;width:102px;height:102px;border-radius:50%;background:#24373b55}#stick{width:42px;height:42px;background:#ffffffab;border-radius:50%;margin:auto}#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;z-index:9;background:#20312e}#load small{margin:24px}#close{float:right;padding:7px}#hidebar{right:3%;bottom:20px}body.clean :is(header,footer,#lever,#hint),body.clean:before,[hidden]{display:none!important}
+@media(pointer:coarse){#lever{display:flex}#hint{display:none}}
+@media(max-width:900px){#hint{bottom:96px}#info{display:none}button{padding:10px}#deck{top:58px}h1{font-size:25px}#brand{gap:7px}b{font-size:18px}small{letter-spacing:1px;font-size:9px}#seal{font-size:21px}nav span{display:none}aside{top:74px;max-height:calc(100dvh - 82px)}footer{bottom:16px}}
+@media(max-width:540px){header{top:13px}button{font-size:12px}#mode span{display:none}h1{font-size:20px}#deck button{padding:7px}#deck{max-width:94vw}#seal{display:none}#brand b{letter-spacing:1px}#loc small{font-size:8px}#brand small{font-size:7px}}
+/* Handheld landscape. Portrait viewports rotate with their controls. */
+html{overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;isolation:isolate}
+body.handheld{
+  --left:env(safe-area-inset-left,0px);--right:env(safe-area-inset-right,0px);
+  --top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);
+  --edge-l:max(14px,calc(var(--left) + 6px));--edge-r:max(14px,calc(var(--right) + 6px));
+  --edge-t:max(9px,calc(var(--top) + 4px));--edge-b:max(9px,calc(var(--bottom) + 4px));
+  width:var(--wide);height:var(--short);transform-origin:0 0;transform:translateZ(0);
+  -webkit-text-size-adjust:100%;-webkit-user-select:none;
+}
+body.turned{
+  transform:translateX(var(--short)) rotate(90deg);
+  --left:env(safe-area-inset-top,0px);--right:env(safe-area-inset-bottom,0px);
+  --top:env(safe-area-inset-right,0px);--bottom:env(safe-area-inset-left,0px)
+}
+.handheld #view,.handheld #lever{touch-action:none}
+.handheld #hint,.handheld #info,.handheld nav span{display:none}
+.handheld header,.handheld footer{left:var(--edge-l);right:var(--edge-r)}
+.handheld header{top:var(--edge-t)}
+.handheld footer,.handheld #hidebar{bottom:var(--edge-b)}
+.handheld #hidebar{right:var(--edge-r)}
+.handheld nav{padding:3px}
+.handheld button{padding:10px 12px;font-size:13px}
+.handheld header nav button{min-width:41px;min-height:38px}
+.handheld #brand{gap:9px}
+.handheld #brand b{font-size:17px;letter-spacing:2px}
+.handheld #seal{font-size:21px}
+.handheld small{font-size:9px;letter-spacing:1.5px;margin-top:2px}
+.handheld h1{font-size:21px;margin-top:3px}
+.handheld #lever{display:flex;width:clamp(82px,25vmin,102px);height:clamp(82px,25vmin,102px);bottom:calc(var(--edge-b) + 58px);left:calc(var(--edge-l) + 12px)}
+.handheld #stick{width:36px;height:36px}
+.handheld #deck{top:51px;max-width:calc(var(--wide) - var(--edge-l) - var(--edge-r));padding:2px}
+.handheld #deck button{font-size:12px;padding:8px 10px;min-width:36px}
+.handheld aside{
+  top:var(--edge-t);bottom:var(--edge-b);right:var(--edge-r);max-height:none;
+  width:min(740px,calc(var(--wide) - var(--edge-l) - var(--edge-r)));max-width:none;
+  padding:14px 18px;z-index:4;overscroll-behavior:contain;touch-action:pan-y
+}
+.handheld #content h2{font-size:18px;margin:4px 0 12px}
+.handheld #close{position:absolute;right:10px;top:8px;z-index:1;padding:8px 13px}
+.handheld #content:has(#plan){display:grid;grid-template-columns:28% 1fr;column-gap:14px;align-items:center}
+.handheld #content h2{grid-column:1/-1}
+.handheld #plan{margin:0;height:clamp(115px,44vmin,200px)}
+.handheld #links{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.handheld #links button{padding:clamp(6px,2.3vmin,12px) 4px;font-size:13px;gap:5px}
+.handheld #links button:nth-child(n+12){color:#944432}
+@media(max-aspect-ratio: 5/3) and (orientation:landscape),(min-aspect-ratio:3/5) and (orientation:portrait),(max-width:580px) and (max-height:580px){
+ .handheld #plan{display:none}
+ .handheld #content:has(#plan){display:block}
+}
+@media(max-height:330px),(max-width:330px){
+ .handheld #lever{bottom:calc(var(--edge-b) + 48px)}
+ .handheld #loc h1{font-size:17px}
+ .handheld #deck{top:47px}
+ .handheld #links button{padding:5px 3px;font-size:12px}
+ .handheld #content h2{margin:0 0 6px}
+}
+@media(max-height:276px),(max-width:276px){
+ .handheld #num,.handheld #brand small{display:none}
+ .handheld #lever{width:70px;height:70px;bottom:calc(var(--edge-b) + 34px)}
+ .handheld #deck button{padding:5px}
+}
+@media(max-width:460px) and (max-height:460px){
+ .handheld #links{grid-template-columns:1fr 1fr}
+ .handheld #deck button{min-width:29px;padding:6px}
+ .handheld #brand b{font-size:14px}
+ .handheld nav button{padding:8px}
+}
+
+</style>
+<body><canvas id="view"></canvas>
+<header><div id="brand"><div id="seal">复</div><div><b>复兴 · 求真</b><small>FUXING HIGH SCHOOL</small></div></div>
+<nav><button id="full" hidden aria-label="全屏横屏" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button><button id="mode" title="切换光照"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>晴日</span></button><button id="photo" title="摄影"><svg viewBox="0 0 24 24"><path d="M2 6h5l2-3h6l2 3h5v14H2Z"/><circle cx="12" cy="13" r="4"/></svg><span>摄影</span></button><button id="help" aria-label="操作帮助"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3h.01"/></svg></button></nav><div id="deck" hidden></div></header>
+<footer><div id="loc"><small id="num"></small><h1 id="name"></h1><div id="info"></div></div>
+<nav><button id="tour"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8Z"/></svg><label>自动导览</label></button><button class="primary" id="map"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3Zm7-3v17m6-14v17"/></svg>校园地图</button></nav></footer>
+<div id="hint">W A S D 行走　·　拖动环顾　·　Shift 快走</div>
+<aside hidden><button id="close">✕</button><div id="content"></div></aside><div id="lever"><div id="stick"></div></div><nav id="hidebar" hidden><button id="save">保存照片</button><button id="exit">退出摄影</button></nav>
+<div id="load"><h1>复兴 · 求真</h1><small>SHANGHAI　 /　 HONGKOU</small><div id="progress">正在载入校园…</div></div><script type="module" src="main.js"></script></body></html>
